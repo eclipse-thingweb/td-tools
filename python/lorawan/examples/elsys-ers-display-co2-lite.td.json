@@ -50,6 +50,7 @@
       "@type": "brick:Temperature_Sensor",
       "knx:datapointType": "knx:valueTemp",
       "title": "Temperature",
+      "description": "Ambient temperature measured by the sensor, decoded from a signed value in tenths of a degree Celsius.",
       "data": {
         "type": "number",
         "unit": "Cel",
@@ -72,6 +73,7 @@
       "@type": "brick:Relative_Humidity_Sensor",
       "knx:datapointType": "knx:valueHumidity",
       "title": "Relative humidity",
+      "description": "Ambient relative humidity measured by the sensor, reported in whole percent.",
       "data": {
         "type": "integer",
         "unit": "%RH",
@@ -92,6 +94,7 @@
       "@id": "urn:dev:elsys_ers#co2",
       "@type": "brick:CO2_Sensor",
       "title": "CO2 concentration",
+      "description": "Indoor carbon dioxide concentration measured by the sensor, reported in parts per million.",
       "data": {
         "type": "integer",
         "unit": "ppm",
@@ -110,6 +113,7 @@
     },
     "vdd": {
       "title": "Battery voltage",
+      "description": "Battery voltage in millivolts. Reported only when the uplink includes the battery voltage tag; not every uplink contains this reading.",
       "data": {
         "type": "integer",
         "unit": "mV",
