@@ -8,15 +8,21 @@ matches -- exercising the whole binding pipeline.
 
 from __future__ import annotations
 
+import json
+import shutil
+import subprocess
+import sys
 from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
 
 import jsonschema
 import pytest
+import yaml
 
 from lorawan_wot import vocab
+from lorawan_wot.converter import td_to_payload_schema
 from lorawan_wot.decode import decode_uplink
 
-from .conftest import EXAMPLES_DIR, load_json, vector_files
+from .conftest import EXAMPLES_DIR, REPO_ROOT, load_json, vector_files
 
 #: How far off its declared step a reading may sit, as a fraction of that step.
 #: Absorbs IEEE-754 noise only; a real off-grid value misses by a sizeable
@@ -68,6 +74,10 @@ def _iter_cases():
 @pytest.mark.parametrize(("td", "payload", "fport", "expected"), list(_iter_cases()))
 def test_decode_matches_expected(td, payload, fport, expected):
     data = decode_uplink(td, payload, fport=fport)
+    _assert_expected_values(data, expected)
+
+
+def _assert_expected_values(data, expected):
     for key, want in expected.items():
         assert key in data, f"missing field {key!r} in {data}"
         if isinstance(want, bool):
@@ -79,6 +89,54 @@ def test_decode_matches_expected(td, payload, fport, expected):
             assert data[key] == pytest.approx(want), f"{key}: {data[key]} != {want}"
         else:
             assert data[key] == want, f"{key}: {data[key]} != {want}"
+
+
+@pytest.mark.parametrize(
+    "device",
+    ["elsys-ers-display-co2-lite", "mclimate-pir-mini", "milesight-em300-th"],
+)
+def test_generated_ts013_codec_matches_vectors(device, tmp_path):
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is required to execute generated codecs")
+    vectors = load_json(EXAMPLES_DIR / f"{device}.vectors.json")
+    td = load_json(EXAMPLES_DIR / vectors["td"])
+    schema_path = tmp_path / "schema.yaml"
+    codec_path = tmp_path / "codec.js"
+    schema_path.write_text(yaml.safe_dump(td_to_payload_schema(td)), encoding="utf-8")
+    subprocess.run(
+        [
+            sys.executable,
+            "-X",
+            "utf8",
+            str(
+                REPO_ROOT
+                / "external"
+                / "device-payload-schema"
+                / "tools"
+                / "generate_ts013_codec.py"
+            ),
+            str(schema_path),
+            "-o",
+            str(codec_path),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    inputs = [
+        {"bytes": list(bytes.fromhex(vector["payload"])), "fPort": vector.get("fport")}
+        for vector in vectors["vectors"]
+    ]
+    source = codec_path.read_text(encoding="utf-8")
+    source += f"\nconsole.log(JSON.stringify({json.dumps(inputs)}.map(decodeUplink)));"
+    result = subprocess.run([node, "-"], input=source, check=True, capture_output=True, text=True)
+    for vector, decoded in zip(vectors["vectors"], json.loads(result.stdout), strict=True):
+        assert decoded["errors"] == [], vector["name"]
+        assert decoded["warnings"] == [], vector["name"]
+        data = decoded["data"]
+        assert {name for name in data if not name.startswith("_")} == vector["expected"].keys()
+        _assert_expected_values(data, vector["expected"])
 
 
 def test_decoded_values_satisfy_td_types():

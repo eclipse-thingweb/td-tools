@@ -708,17 +708,18 @@ def _assemble_tlv(td: dict[str, Any], fields: list[_Field], default_endian: str)
     tag_fields = td.get(vocab.TAG_FIELDS) or _default_tag_fields()
     tag_key = [tf["name"] for tf in tag_fields]
 
-    # MultiTech keys cases by the string form of the tag array, e.g. "[3, 103]"
-    # -- match Python's list repr exactly. Group all events per tag.
-    grouped: dict[str, list[_Field]] = {}
+    # Single tags use scalar keys in both the interpreter and TS013 generator.
+    # Composite tags use Python's list repr, e.g. "[3, 103]".
+    grouped: dict[int | str, list[_Field]] = {}
     for field in fields:
         if field.tag is None:
             raise ConversionError(
                 f"Event {field.name!r}: 'tlv'/'ctv' layout requires {vocab.TAG!r}."
             )
-        grouped.setdefault(str(list(field.tag)), []).append(field)
+        key = field.tag[0] if len(tag_fields) == 1 and len(field.tag) == 1 else str(list(field.tag))
+        grouped.setdefault(key, []).append(field)
 
-    cases: dict[str, list[dict[str, Any]]] = {}
+    cases: dict[int | str, list[dict[str, Any]]] = {}
     for key, members in grouped.items():
         ordered = sorted(members, key=lambda f: f.slot if f.slot is not None else 0)
         cases[key] = [member.body(default_endian) for member in ordered]

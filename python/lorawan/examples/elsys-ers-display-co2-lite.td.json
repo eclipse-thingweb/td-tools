@@ -1,0 +1,134 @@
+{
+  "@context": [
+    "https://www.w3.org/2022/wot/td/v1.1",
+    {
+      "lorav": "https://www.w3.org/2024/wot/lorawan#",
+      "schema": "https://schema.org/",
+      "brick": "https://brickschema.org/schema/Brick#",
+      "knx": "http://schema.knx.org/2020/ontology/knx#",
+      "qudt": "http://qudt.org/schema/qudt/",
+      "qunit": "http://qudt.org/vocab/unit/",
+      "quantitykind": "http://qudt.org/vocab/quantitykind/",
+      "qudt:unit": { "@type": "@id" },
+      "qudt:hasQuantityKind": { "@type": "@id" },
+      "knx:datapointType": { "@type": "@id" }
+    }
+  ],
+  "@type": ["Thing", "brick:Sensor_Equipment"],
+  "id": "urn:dev:elsys_ers",
+  "title": "ELSYS ERS Display CO2 Lite",
+  "description": "Indoor e-paper display sensor reporting temperature, relative humidity, CO2 concentration and battery voltage on fPort 5. Each reading has its own one-byte type tag; not every uplink contains every reading.",
+  "securityDefinitions": {
+    "otaa_sc": {
+      "scheme": "apikey",
+      "in": "uri",
+      "name": "appKey",
+      "description": "LoRaWAN OTAA AppKey (root key). Injected at runtime by the Servient; never stored in this TD."
+    }
+  },
+  "security": "otaa_sc",
+  "base": "lorawan://0000000000000000/{appKey}/device",
+  "lorav:devEUI": "a81758fffe0eafe4",
+  "lorav:joinEUI": "0000000000000000",
+  "lorav:macVersion": "1.0.4",
+  "schema:manufacturer": "ELSYS",
+  "schema:mpn": "ERS Display CO2 Lite",
+  "lorav:region": "EU868",
+  "lorav:frequencyPlan": "EU_863_870",
+  "lorav:payloadLayout": "tlv",
+  "lorav:tagFields": [{ "name": "tag", "type": "u8" }],
+  "lorav:defaultEventingFrequencyMinutes": 10,
+  "brick:hasLocation": { "@id": "urn:example:location:TTC_fair" },
+  "brick:hasPoint": [
+    { "@id": "urn:dev:elsys_ers#temperature" },
+    { "@id": "urn:dev:elsys_ers#humidity" },
+    { "@id": "urn:dev:elsys_ers#co2" }
+  ],
+  "events": {
+    "temperature": {
+      "@id": "urn:dev:elsys_ers#temperature",
+      "@type": "brick:Temperature_Sensor",
+      "knx:datapointType": "knx:valueTemp",
+      "title": "Temperature",
+      "description": "Ambient temperature measured by the sensor, decoded from a signed value in tenths of a degree Celsius.",
+      "data": {
+        "type": "number",
+        "unit": "Cel",
+        "qudt:unit": "qunit:DEG_C",
+        "qudt:hasQuantityKind": "quantitykind:Temperature",
+        "multipleOf": 0.1
+      },
+      "forms": [{
+        "href": "uplink",
+        "op": ["subscribeevent", "unsubscribeevent"],
+        "lorav:tag": [1],
+        "lorav:fPort": 5,
+        "lorav:wireType": "s16",
+        "lorav:endian": "big",
+        "lorav:divisor": 10
+      }]
+    },
+    "humidity": {
+      "@id": "urn:dev:elsys_ers#humidity",
+      "@type": "brick:Relative_Humidity_Sensor",
+      "knx:datapointType": "knx:valueHumidity",
+      "title": "Relative humidity",
+      "description": "Ambient relative humidity measured by the sensor, reported in whole percent.",
+      "data": {
+        "type": "integer",
+        "unit": "%RH",
+        "qudt:unit": "qunit:PERCENT_RH",
+        "qudt:hasQuantityKind": "quantitykind:RelativeHumidity",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "forms": [{
+        "href": "uplink",
+        "op": ["subscribeevent", "unsubscribeevent"],
+        "lorav:tag": [2],
+        "lorav:fPort": 5,
+        "lorav:wireType": "u8"
+      }]
+    },
+    "co2": {
+      "@id": "urn:dev:elsys_ers#co2",
+      "@type": "brick:CO2_Sensor",
+      "title": "CO2 concentration",
+      "description": "Indoor carbon dioxide concentration measured by the sensor, reported in parts per million.",
+      "data": {
+        "type": "integer",
+        "unit": "ppm",
+        "qudt:unit": "qunit:PPM",
+        "minimum": 400,
+        "maximum": 5000
+      },
+      "forms": [{
+        "href": "uplink",
+        "op": ["subscribeevent", "unsubscribeevent"],
+        "lorav:tag": [6],
+        "lorav:fPort": 5,
+        "lorav:wireType": "u16",
+        "lorav:endian": "big"
+      }]
+    },
+    "vdd": {
+      "title": "Battery voltage",
+      "description": "Battery voltage in millivolts. Reported only when the uplink includes the battery voltage tag; not every uplink contains this reading.",
+      "data": {
+        "type": "integer",
+        "unit": "mV",
+        "qudt:unit": "qunit:MilliV",
+        "qudt:hasQuantityKind": "quantitykind:Voltage",
+        "minimum": 0
+      },
+      "forms": [{
+        "href": "uplink",
+        "op": ["subscribeevent", "unsubscribeevent"],
+        "lorav:tag": [7],
+        "lorav:fPort": 5,
+        "lorav:wireType": "u16",
+        "lorav:endian": "big"
+      }]
+    }
+  }
+}

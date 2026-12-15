@@ -94,6 +94,67 @@
         }
       }
     },
+    "elsys-ers-display-co2-lite": {
+      "name": "urn_dev_elsys_ers",
+      "version": 1,
+      "endian": "big",
+      "direction": "uplink",
+      "description": "ELSYS ERS Display CO2 Lite",
+      "fields": [
+        {
+          "tlv": {
+            "tag_fields": [
+              {
+                "name": "tag",
+                "type": "u8"
+              }
+            ],
+            "tag_key": [
+              "tag"
+            ],
+            "cases": {
+              "1": [
+                {
+                  "name": "temperature",
+                  "type": "s16",
+                  "div": 10,
+                  "unit": "Cel"
+                }
+              ],
+              "2": [
+                {
+                  "name": "humidity",
+                  "type": "u8",
+                  "unit": "%RH",
+                  "valid_range": [
+                    0,
+                    100
+                  ]
+                }
+              ],
+              "6": [
+                {
+                  "name": "co2",
+                  "type": "u16",
+                  "unit": "ppm",
+                  "valid_range": [
+                    400,
+                    5000
+                  ]
+                }
+              ],
+              "7": [
+                {
+                  "name": "vdd",
+                  "type": "u16",
+                  "unit": "mV"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
     "generic-lorawan11": {
       "name": "urn_dev_example_generic_lorawan11",
       "version": 1,
@@ -168,6 +229,164 @@
           "type": "u8"
         }
       ]
+    },
+    "mclimate-pir-mini": {
+      "name": "urn_dev_mclimate_motion_sensor",
+      "version": 1,
+      "endian": "big",
+      "direction": "uplink",
+      "description": "MClimate PIR mini",
+      "ports": {
+        "2": {
+          "fields": [
+            {
+              "name": "frameType",
+              "type": "u8",
+              "value": 1
+            },
+            {
+              "name": "sensorTemperature",
+              "type": "u16[0:9]",
+              "transform": [
+                {
+                  "add": -400
+                },
+                {
+                  "div": 10
+                }
+              ],
+              "consume": 2,
+              "unit": "Cel"
+            },
+            {
+              "name": "relativeHumidity",
+              "type": "u8",
+              "transform": [
+                {
+                  "mult": 10000
+                },
+                {
+                  "div": 256
+                },
+                {
+                  "add": 0.5
+                },
+                {
+                  "op": "floor"
+                },
+                {
+                  "div": 100
+                }
+              ],
+              "unit": "%RH",
+              "valid_range": [
+                0,
+                100
+              ]
+            },
+            {
+              "name": "rawLux",
+              "type": "u16[0:15]",
+              "consume": 0
+            },
+            {
+              "name": "luxStatus",
+              "type": "u16[0:15]",
+              "transform": [
+                {
+                  "clamp": [
+                    65530,
+                    65535
+                  ]
+                },
+                {
+                  "add": -65530
+                },
+                {
+                  "round": 0
+                }
+              ],
+              "consume": 2,
+              "lookup": {
+                "0": "ok",
+                "1": "sensor_error",
+                "2": "sensor_error",
+                "3": "sensor_error",
+                "4": "sensor_error",
+                "5": "disabled"
+              }
+            },
+            {
+              "name": "lux",
+              "type": "number",
+              "ref": "$rawLux",
+              "guard": {
+                "when": [
+                  {
+                    "field": "$rawLux",
+                    "lte": 65530
+                  }
+                ],
+                "else": 0
+              },
+              "unit": "lx",
+              "valid_range": [
+                0,
+                65530
+              ]
+            },
+            {
+              "match": {
+                "field": "$frameType",
+                "cases": {
+                  "1": [
+                    {
+                      "name": "batteryVoltage",
+                      "type": "u8",
+                      "transform": [
+                        {
+                          "mult": 2.2
+                        },
+                        {
+                          "div": 255
+                        },
+                        {
+                          "add": 1.6
+                        },
+                        {
+                          "round": 2
+                        }
+                      ],
+                      "unit": "V",
+                      "valid_range": [
+                        1.6,
+                        3.8
+                      ]
+                    },
+                    {
+                      "name": "occupied",
+                      "type": "u8[0:0]",
+                      "consume": 1,
+                      "lookup": {
+                        "0": false,
+                        "1": true
+                      }
+                    },
+                    {
+                      "name": "pirTriggerCount",
+                      "type": "u16",
+                      "valid_range": [
+                        0,
+                        65535
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
     },
     "milesight-em300-th": {
       "name": "urn_dev_milesight_em300_th",
@@ -439,6 +658,22 @@
         "humidity": "good"
       }
     },
+    "elsys-ers-display-co2-lite-reported_uplink_fport_5": {
+      "temperature": 24.3,
+      "humidity": 27,
+      "co2": 458,
+      "vdd": 3664
+    },
+    "elsys-ers-display-co2-lite-indoor_climate_and_battery": {
+      "temperature": 21.9,
+      "humidity": 45,
+      "co2": 800,
+      "vdd": 3515
+    },
+    "elsys-ers-display-co2-lite-reordered_subset_with_negative_temperature": {
+      "co2": 600,
+      "temperature": -5
+    },
     "generic-lorawan11-nominal_reading": {
       "battery": 85,
       "temperature": 23.5,
@@ -497,6 +732,81 @@
       "_quality": {
         "batteryVoltage": "good",
         "sensorTemperature": "good"
+      }
+    },
+    "mclimate-pir-mini-reported_uplink_fport_2": {
+      "frameType": 1,
+      "sensorTemperature": 24.2,
+      "relativeHumidity": 30.47,
+      "rawLux": 301,
+      "luxStatus": "ok",
+      "lux": 301,
+      "batteryVoltage": 3.53,
+      "occupied": false,
+      "pirTriggerCount": 0,
+      "_quality": {
+        "relativeHumidity": "good",
+        "lux": "good"
+      }
+    },
+    "mclimate-pir-mini-occupied_with_ambient_light": {
+      "frameType": 1,
+      "sensorTemperature": 21.8,
+      "relativeHumidity": 50.39,
+      "rawLux": 300,
+      "luxStatus": "ok",
+      "lux": 300,
+      "batteryVoltage": 2.7,
+      "occupied": true,
+      "pirTriggerCount": 291,
+      "_quality": {
+        "relativeHumidity": "good",
+        "lux": "good"
+      }
+    },
+    "mclimate-pir-mini-unoccupied_with_light_sensor_disabled": {
+      "frameType": 1,
+      "sensorTemperature": -5,
+      "relativeHumidity": 3.13,
+      "rawLux": 65535,
+      "luxStatus": "disabled",
+      "lux": 0,
+      "batteryVoltage": 1.6,
+      "occupied": false,
+      "pirTriggerCount": 256,
+      "_quality": {
+        "relativeHumidity": "good",
+        "lux": "good"
+      }
+    },
+    "mclimate-pir-mini-first_reserved_light_code": {
+      "frameType": 1,
+      "sensorTemperature": 62.3,
+      "relativeHumidity": 99.61,
+      "rawLux": 65531,
+      "luxStatus": "sensor_error",
+      "lux": 0,
+      "batteryVoltage": 3.8,
+      "occupied": true,
+      "pirTriggerCount": 65535,
+      "_quality": {
+        "relativeHumidity": "good",
+        "lux": "good"
+      }
+    },
+    "mclimate-pir-mini-reported_uplink_fport_2_occupied": {
+      "frameType": 1,
+      "sensorTemperature": 24.2,
+      "relativeHumidity": 30.47,
+      "rawLux": 310,
+      "luxStatus": "ok",
+      "lux": 310,
+      "batteryVoltage": 3.53,
+      "occupied": true,
+      "pirTriggerCount": 1,
+      "_quality": {
+        "relativeHumidity": "good",
+        "lux": "good"
       }
     },
     "milesight-em300-th-temperature_humidity": {
@@ -665,7 +975,7 @@
       "decentlab/dl-zn2.yaml": "41f5891f84d60ec0f55243870a0414350e279b20e332b49959111f2f4e615236",
       "digital-matter/oyster.yaml": "42e4e20b9efdde63eaeccca42e151b0f6f6138479e2b0b50c9f6fb964de3d8e4",
       "dragino/laq4.yaml": "e913170946f74e08e01442a235607fbb154511b256b09721ab40403efb3c70fc",
-      "elsys/ers.yaml": "ac3d1412cb131e3c4c115f6d0312f80b68f9ef9f982cf9b370e28ef9fa413125",
+      "elsys/ers.yaml": "dcfb2cadfd65fabb3fa318d2ba05c025dcb12ab211366a432e734d11d3064cd9",
       "makerfabs/4-channel-adc.yaml": "b2b0b2040604a7fd106effdf94a8c4bfb3c6f616cd707ccc51f12c47eb96e731",
       "makerfabs/ath20.yaml": "6a97ba032c460e55494c92550064d03f6d560988c2e77a5e20ecd9bb6749f481",
       "makerfabs/gps-tracker.yaml": "09be6070013dd34e3ca675cbe485cfa0185d4c1773deadf093bb4b9543ddfd81",

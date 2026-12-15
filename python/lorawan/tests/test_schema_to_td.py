@@ -532,7 +532,7 @@ def test_tag_size_tlv_becomes_single_tag_tlv():
     assert td[vocab.EVENTS]["temperature"][vocab.FORMS][0][vocab.TAG] == [1]
     # The multi-field case keeps slot order when rebuilt.
     cases = td_to_payload_schema(td)["fields"][0]["tlv"]["cases"]
-    assert [f["name"] for f in cases["[3]"]] == ["x", "y", "z"]
+    assert [f["name"] for f in cases[3]] == ["x", "y", "z"]
 
 
 def test_computed_field_round_trips_with_ordered_scaling():

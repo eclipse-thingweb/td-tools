@@ -1,0 +1,86 @@
+{
+  "td": "mclimate-pir-mini.td.json",
+  "description": "PIR mini keepalives. The unused temperature and occupancy bits must not affect the readings.",
+  "vectors": [
+    {
+      "name": "reported_uplink_fport_2",
+      "payload": "0102824e012de0000000",
+      "fport": 2,
+      "expected": {
+        "frameType": 1,
+        "sensorTemperature": 24.2,
+        "relativeHumidity": 30.47,
+        "rawLux": 301,
+        "lux": 301,
+        "luxStatus": "ok",
+        "batteryVoltage": 3.53,
+        "occupied": false,
+        "pirTriggerCount": 0
+      }
+    },
+    {
+      "name": "occupied_with_ambient_light",
+      "payload": "01FE6A81012C80FD0123",
+      "fport": 2,
+      "expected": {
+        "frameType": 1,
+        "sensorTemperature": 21.8,
+        "relativeHumidity": 50.39,
+        "rawLux": 300,
+        "lux": 300,
+        "luxStatus": "ok",
+        "batteryVoltage": 2.7,
+        "occupied": true,
+        "pirTriggerCount": 291
+      }
+    },
+    {
+      "name": "unoccupied_with_light_sensor_disabled",
+      "payload": "01015E08FFFF00FE0100",
+      "fport": 2,
+      "expected": {
+        "frameType": 1,
+        "sensorTemperature": -5,
+        "relativeHumidity": 3.13,
+        "rawLux": 65535,
+        "lux": 0,
+        "luxStatus": "disabled",
+        "batteryVoltage": 1.6,
+        "occupied": false,
+        "pirTriggerCount": 256
+      }
+    },
+    {
+      "name": "first_reserved_light_code",
+      "payload": "0103FFFFFFFBFF01FFFF",
+      "fport": 2,
+      "expected": {
+        "frameType": 1,
+        "sensorTemperature": 62.3,
+        "relativeHumidity": 99.61,
+        "rawLux": 65531,
+        "lux": 0,
+        "luxStatus": "sensor_error",
+        "batteryVoltage": 3.8,
+        "occupied": true,
+        "pirTriggerCount": 65535
+      }
+    },
+    {
+      "name": "reported_uplink_fport_2_occupied",
+      "payload": "0102824e0136e0010001",
+      "fport": 2,
+      "expected": {
+        "frameType": 1,
+        "sensorTemperature": 24.2,
+        "relativeHumidity": 30.47,
+        "rawLux": 310,
+        "lux": 310,
+        "luxStatus": "ok",
+        "batteryVoltage": 3.53,
+        "occupied": true,
+        "pirTriggerCount": 1
+      }
+    }
+  ]
+}
