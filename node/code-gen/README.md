@@ -42,6 +42,20 @@ if ("code" in result) {
 
 ### CLI
 
+#### Prerequisites
+
+-   [Node.js](https://nodejs.org) with npm (the other Node.js packages in this repository are tested with Node.js 24 and 26)
+-   A Thing Description saved as a local JSON file, e.g., `my-thing.td.jsonld`
+
+#### Running from a clone of the repository
+
+```bash
+git clone https://github.com/eclipse-thingweb/td-tools.git
+cd td-tools/node/code-gen
+npm install
+npm run cli
+```
+
 The package provides both interactive and non-interactive CLI modes.
 
 **Interactive mode** — run without arguments to be guided through prompts:
