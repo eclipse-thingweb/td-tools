@@ -8,6 +8,7 @@
 The package provides utility tools for TDs, such as:
 
 -   Detecting protocol schemes in a TD
+-   Using the building blocks of the protocol detection on their own
 
 ## Usage
 
@@ -24,6 +25,35 @@ const tdUtils = require("@thingweb/td-utils");
 
 ```html
 <script src="./node_modules/@thingweb/td-utils/dist/web-bundle.min.js"></script>
+```
+
+## Protocol detection
+
+`detectProtocolSchemes(td)` takes a TD as a string and returns the protocol schemes that it uses, grouped by protocol:
+
+```javascript
+const { detectProtocolSchemes } = require("@thingweb/td-utils");
+
+detectProtocolSchemes(JSON.stringify(td));
+// { http: [{ uri: "http://mylamp.example.com:1234" }], mqtt: [{ uri: "mqtt://mylamp.example.com:1234" }] }
+```
+
+The functions that it is built from are exported as well, for use cases that only need a part of the detection. All of them add their results to the protocol scheme map that is passed in (an object that maps a protocol to a list of `{ uri, subprotocol? }`) and skip schemes that are already there.
+
+| Function                                                     | Description                                                                                                                                             |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getHrefInfo(href)`                                          | Returns `{ protocol, uri }` for an href, where `uri` is the scheme and host (e.g. `http://mylamp.example.com:8080`), or `undefined` if there is no href |
+| `addProtocolScheme(protocolSchemes, hrefInfo, subprotocol?)` | Adds the scheme of an href info to the map                                                                                                              |
+| `detectProtocolInForms(protocolSchemes, forms)`              | Adds the schemes of the `href`s (and `subprotocol`s) of a list of forms, e.g. `td.forms`                                                                |
+| `detectProtocolInAffordance(protocolSchemes, affordance)`    | Adds the schemes of the forms of every property, action or event of `td.properties`, `td.actions` or `td.events`                                        |
+
+```javascript
+const { detectProtocolInForms, detectProtocolInAffordance } = require("@thingweb/td-utils");
+
+const protocolSchemes = {};
+
+detectProtocolInForms(protocolSchemes, td.forms);
+detectProtocolInAffordance(protocolSchemes, td.properties);
 ```
 
 ## License
