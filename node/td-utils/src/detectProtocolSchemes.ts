@@ -21,7 +21,7 @@ export interface HrefInfo {
     uri: string;
 }
 
-type AffordanceElement = { [k: string]: PropertyElement | ActionElement | EventElement };
+export type AffordanceElement = { [k: string]: PropertyElement | ActionElement | EventElement };
 
 /**
  * Detect protocol schemes of a TD
@@ -55,9 +55,9 @@ export const detectProtocolSchemes = (td: string): ProtocolSchemeMap => {
  * Detect protocols in a TD affordance
  * @param protocolSchemes Protocol scheme map that the protocol scheme will be added
  * @param {object} affordance That belongs to a TD
- * @returns List of protocol schemes
+ * @returns Nothing, the protocol schemes are added to protocolSchemes
  */
-function detectProtocolInAffordance(protocolSchemes: ProtocolSchemeMap, affordance?: AffordanceElement) {
+export function detectProtocolInAffordance(protocolSchemes: ProtocolSchemeMap, affordance?: AffordanceElement) {
     if (!affordance) {
         return;
     }
@@ -73,9 +73,9 @@ function detectProtocolInAffordance(protocolSchemes: ProtocolSchemeMap, affordan
  * Detect protocols in a TD forms or a TD affordance forms
  * @param protocolSchemes Protocol scheme map that the protocol scheme will be added
  * @param {object} forms Forms field of a TD or a TD affordance
- * @returns List of protocol schemes
+ * @returns Nothing, the protocol schemes are added to protocolSchemes
  */
-function detectProtocolInForms(protocolSchemes: ProtocolSchemeMap, forms?: Form[]) {
+export function detectProtocolInForms(protocolSchemes: ProtocolSchemeMap, forms?: Form[]) {
     if (!forms) {
         return;
     }
@@ -90,9 +90,9 @@ function detectProtocolInForms(protocolSchemes: ProtocolSchemeMap, forms?: Form[
 /**
  * Get href data
  * @param {string} href URI string
- * @returns an object with protocol, hostname and port
+ * @returns an object with the protocol and the uri (protocol, hostname and port), or undefined if there is no href
  */
-function getHrefInfo(href?: AnyUri): HrefInfo | undefined {
+export function getHrefInfo(href?: AnyUri): HrefInfo | undefined {
     if (!href) {
         return;
     }
@@ -108,12 +108,12 @@ function getHrefInfo(href?: AnyUri): HrefInfo | undefined {
 }
 
 /**
- *
+ * Add a protocol scheme to a protocol scheme map, skipping it if it is already there
  * @param protocolSchemes Protocol scheme map that the protocol scheme will be added
  * @param hrefInfo Protocol scheme's information that is extracted from the href
  * @param subprotocol Subprotocol of the protocol scheme
  */
-function addProtocolScheme(protocolSchemes: ProtocolSchemeMap, hrefInfo?: HrefInfo, subprotocol?: string) {
+export function addProtocolScheme(protocolSchemes: ProtocolSchemeMap, hrefInfo?: HrefInfo, subprotocol?: string) {
     if (hrefInfo) {
         const protocolScheme = {
             uri: hrefInfo.uri,
