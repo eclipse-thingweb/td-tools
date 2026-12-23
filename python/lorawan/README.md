@@ -361,7 +361,7 @@ comes from*. They apply in this order:
 | Key | Meaning |
 |-----|---------|
 | `ref` | The input: `$name` of the event this value is computed from |
-| `polynomial` | Coefficients `[c0, c1, c2, …]`, applied to the input as `c0 + c1·x + c2·x² + …` |
+| `polynomial` | Coefficients in descending power order `[c_n, …, c1, c0]`, applied to the input as `c_n·xⁿ + … + c1·x + c0` |
 | `compute` | A binary operation `{ "op": "div", "a": …, "b": … }` over two values or constants |
 | `guard` | A precondition `{ "when": [ … ], "else": v }`; the value falls back to `v` when a `when` clause fails |
 | `transform` | Ordered post-processing steps, each one of `add` / `div` / `mult` / `round` |

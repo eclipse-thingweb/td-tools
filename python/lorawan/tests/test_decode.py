@@ -93,6 +93,29 @@ def _assert_expected_values(data, expected):
             assert data[key] == want, f"{key}: {data[key]} != {want}"
 
 
+def test_derived_polynomial_uses_descending_coefficients():
+    td = {
+        vocab.PAYLOAD_LAYOUT: "fixed",
+        vocab.EVENTS: {
+            "raw_count": {
+                vocab.DATA: {"type": "integer"},
+                vocab.FORMS: [{vocab.BYTE_OFFSET: 0, vocab.WIRE_TYPE: "u16"}],
+            },
+            "calibrated": {
+                vocab.DATA: {"type": "number"},
+                vocab.FORMS: [
+                    {
+                        vocab.BYTE_OFFSET: 2,
+                        vocab.WIRE_TYPE: "number",
+                        vocab.DERIVED: {"ref": "$raw_count", "polynomial": [1, 2, 3]},
+                    }
+                ],
+            },
+        },
+    }
+    assert decode_uplink(td, "0064")["calibrated"] == 10203
+
+
 @pytest.mark.parametrize(
     "device",
     ["elsys-ers-display-co2-lite", "mclimate-pir-mini", "milesight-em300-th"],
