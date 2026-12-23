@@ -117,7 +117,7 @@ lorav:alias a owl:DatatypeProperty ;
 
 lorav:derived a owl:DatatypeProperty ;
     rdfs:label "derived value" ;
-    rdfs:comment "Describes a value computed from other decoded values rather than read off the wire, as an object with any of: 'ref' (a $name reference to the input value), 'polynomial' (coefficients [c0, c1, ...] evaluated as c0 + c1*x + c2*x^2 + ... over the input), 'compute' ({op, a, b}, a binary operation combining two values), 'guard' ({when, else}, a predicate selecting between values) and 'transform' (ordered add/div/mult post-processing). Grouped into one object because these keys are meaningful only together and only for a derived value. Usage: rare (MClimate, Decentlab, Digital Matter)." .
+    rdfs:comment "Describes a value computed from other decoded values rather than read off the wire, as an object with any of: 'ref' (a $name reference to the input value), 'polynomial' (coefficients in descending power order [c_n, ..., c1, c0], evaluated as c_n*x^n + ... + c1*x + c0 over the input), 'compute' ({op, a, b}, a binary operation combining two values), 'guard' ({when, else}, a predicate selecting between values) and 'transform' (ordered add/div/mult post-processing). Grouped into one object because these keys are meaningful only together and only for a derived value. Usage: rare (MClimate, Decentlab, Digital Matter)." .
 
 # --- Thing-level OTAA activation / identity terms ----------------------------
 #

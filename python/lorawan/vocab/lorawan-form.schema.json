@@ -145,7 +145,7 @@
         "polynomial": {
           "type": "array",
           "items": { "type": "number" },
-          "description": "Coefficients [c0, c1, ...] evaluated as c0 + c1*x + c2*x^2 + ... over the input value."
+          "description": "Coefficients in descending power order [c_n, ..., c1, c0], evaluated as c_n*x^n + ... + c1*x + c0 over the input value."
         },
         "compute": {
           "type": "object",
